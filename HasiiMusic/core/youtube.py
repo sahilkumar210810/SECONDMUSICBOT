@@ -80,20 +80,8 @@ class YouTube:
                 continue
             return path
         return None
-
     def get_cookies(self):
-        if not self.checked:
-            for file in os.listdir("HasiiMusic/cookies"):
-                if file.endswith(".txt"):
-                    self.cookies.append(file)
-            self.checked = True
-        if not self.cookies:
-            if not self.warned:
-                self.warned = True
-                logger.warning("Cookies are missing; downloads might fail.")
-            return None
-        return f"HasiiMusic/cookies/{random.choice(self.cookies)}"
-
+        return None
     async def save_cookies(self, urls: list[str]) -> None:
         logger.info("🍪 Saving cookies from urls...")
         saved_count = 0
@@ -271,7 +259,6 @@ class YouTube:
             ydl_opts = {
                 "quiet": True,
                 "no_warnings": True,
-                "cookiefile": cookie,
                 "format": "bestaudio/best",
                 "noplaylist": True,
                 "socket_timeout": 20,
@@ -428,7 +415,6 @@ class YouTube:
 
             ydl_opts_cookie = {
                 **ydl_opts,
-                "cookiefile": cookie,
             }
 
             def _download(ydl_runtime_opts):
@@ -489,4 +475,18 @@ class YouTube:
                             pass
 
             # Single attempt with the initially selected cookie.
-            return await asyncio.to_thread(_download, ydl_opts_cookie)
+            result = await asyncio.to_thread(_download, ydl_opts)
+            
+            if result:
+                return result
+            
+            fallback_opts = {
+                **ydl_opts,
+                "extractor_args": {
+                    "youtube": {
+                        "player_client": ["android", "ios", "web"]
+                    }
+                },
+            }
+            
+            return await asyncio.to_thread(_download, fallback_opts)

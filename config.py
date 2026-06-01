@@ -100,7 +100,7 @@ class Config:
 
         # ============ YOUTUBE COOKIES ============
         # Parse space-separated cookie URLs for age-restricted content
-        self.COOKIES_URL: List[str] = self._parse_cookies()
+        self.COOKIES_URL: List[str] = []
 
         # ============ IMAGE URLS ============
         # URLs for various bot images
